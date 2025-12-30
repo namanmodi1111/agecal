@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NLIS Admission Age Calculator – 2026</title>
+
+  <style>
+    body{
+      font-family: Arial, Helvetica, sans-serif;
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 16px;
+      line-height: 1.5;
+    }
+    .card{
+      border:1px solid #ddd;
+      border-radius:12px;
+      padding:20px;
+    }
+    label{
+      display:block;
+      margin:10px 0 6px;
+      font-weight:600;
+    }
+    input,button{
+      font-size:16px;
+      padding:10px 12px;
+    }
+    input{
+      width:100%;
+      max-width:320px;
+    }
+    button{
+      cursor:pointer;
+      border:0;
+      border-radius:10px;
+      margin-top:16px;
+      background:#0b3c5d;
+      color:#fff;
+    }
+    .row{
+      display:flex;
+      gap:16px;
+      flex-wrap:wrap;
+      align-items:flex-end;
+    }
+    .out{
+      margin-top:18px;
+      padding:14px;
+      border-radius:10px;
+      background:#f7f7f7;
+    }
+    .err{
+      color:#b00020;
+      font-weight:600;
+    }
+    .eligible{
+      font-size:18px;
+      font-weight:700;
+      color:#0b3c5d;
+      margin-top:10px;
+    }
+    .whatsapp-btn{
+      display:inline-block;
+      margin-top:14px;
+      background:#25D366;
+      color:#fff;
+      padding:12px 20px;
+      border-radius:10px;
+      font-weight:700;
+      text-decoration:none;
+      font-size:16px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Heading -->
+  <div style="text-align:center; margin-bottom:30px;">
+    <h1 style="color:#0b3c5d; margin-bottom:6px;">
+      New Life International School Admission Inquiry
+    </h1>
+    <h2 style="font-weight:500; margin-top:0;">
+      Age Eligibility Calculator (As on 1st June 2026)
+    </h2>
+    <p style="font-size:18px;">
+      📞 <strong>Call / WhatsApp:</strong> 9825409202
+    </p>
+  </div>
+
+  <!-- Calculator -->
+  <div class="card">
+    <div class="row">
+      <div>
+        <label for="dob">Date of Birth</label>
+        <input id="dob" type="date" required />
+      </div>
+      <div>
+        <label>Reference Date</label>
+        <input type="text" value="01-06-2026" readonly />
+      </div>
+    </div>
+
+    <button type="button" id="calcBtn">Calculate Age & Eligibility</button>
+
+    <div id="result" class="out">
+      Enter Date of Birth and click “Calculate”.
+    </div>
+  </div>
+
+  <script>
+    const REF_DATE = new Date(Date.UTC(2026, 5, 1)); // 1 June 2026
+
+    function toUTCDateOnly(val){
+      if(!val) return null;
+      const [y,m,d] = val.split("-").map(Number);
+      return new Date(Date.UTC(y, m-1, d));
+    }
+
+    function calculateAge(dob, ref){
+      let years = ref.getUTCFullYear() - dob.getUTCFullYear();
+      let months = ref.getUTCMonth() - dob.getUTCMonth();
+      let days = ref.getUTCDate() - dob.getUTCDate();
+
+      if(days < 0){
+        const prevMonth = new Date(Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth(), 0));
+        days += prevMonth.getUTCDate();
+        months--;
+      }
+      if(months < 0){
+        months += 12;
+        years--;
+      }
+      return {years, months, days};
+    }
+
+    function getClassEligibility(years){
+      if(years === 3) return "Nursery";
+      if(years === 4) return "Junior KG";
+      if(years === 5) return "Senior KG";
+      if(years === 6) return "Grade 1";
+      return "Please contact school for eligibility";
+    }
+
+    document.getElementById("calcBtn").addEventListener("click", () => {
+      const dobVal = document.getElementById("dob").value;
+      const resultBox = document.getElementById("result");
+      const dob = toUTCDateOnly(dobVal);
+
+      if(!dob){
+        resultBox.innerHTML = `<span class="err">Please select a valid Date of Birth.</span>`;
+        return;
+      }
+      if(dob > REF_DATE){
+        resultBox.innerHTML = `<span class="err">DOB cannot be after 1st June 2026.</span>`;
+        return;
+      }
+
+      const age = calculateAge(dob, REF_DATE);
+      const eligibility = getClassEligibility(age.years);
+
+      const message = encodeURIComponent(
+        `My child age is ${age.years} years so I am inquiring for ${eligibility}`
+      );
+
+      const whatsappLink = `https://wa.me/919825409202?text=${message}`;
+
+      resultBox.innerHTML = `
+        <div><strong>Age as on 1st June 2026:</strong></div>
+        <div style="font-size:18px; margin-top:6px;">
+          ${age.years} years, ${age.months} months, ${age.days} days
+        </div>
+        <div class="eligible">
+          Eligible for Admission in: ${eligibility}
+        </div>
+
+        <a class="whatsapp-btn" href="${whatsappLink}" target="_blank">
+          Apply Now
+        </a>
+
+        <div style="margin-top:8px; font-size:13px; color:#666;">
+          (Final admission subject to school norms & document verification)
+        </div>
+      `;
+    });
+  </script>
+
+</body>
+</html>
